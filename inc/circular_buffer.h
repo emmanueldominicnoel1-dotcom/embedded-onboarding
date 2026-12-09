@@ -24,4 +24,14 @@ bool cb_init(CircularBuffer *buffer, int *storage, size_t capacity);
  */
 bool cb_is_empty(const CircularBuffer *buffer);
 
+/*
+ * Report whether an initialized buffer has reached capacity.
+ */
+bool cb_is_full(const CircularBuffer *buffer);
+
+/*
+ * Append a value. Return false without changing the ring when it is full.
+ */
+bool cb_push(CircularBuffer *buffer, int value);
+
 #endif
