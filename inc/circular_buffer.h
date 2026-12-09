@@ -46,4 +46,10 @@ bool cb_peek(const CircularBuffer *buffer, int *value);
  */
 bool cb_pop(CircularBuffer *buffer, int *value);
 
+/*
+ * Append a value, dropping the oldest when the ring is full. Return true
+ * when a value was dropped and false when the ring had an available slot.
+ */
+bool cb_push_overwrite(CircularBuffer *buffer, int value);
+
 #endif

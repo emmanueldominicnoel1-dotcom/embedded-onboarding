@@ -79,3 +79,18 @@ bool cb_pop(CircularBuffer *buffer, int *value)
     --buffer->count;
     return true;
 }
+
+/*
+ * On a full ring, free the oldest slot before using the normal push path.
+ */
+bool cb_push_overwrite(CircularBuffer *buffer, int value)
+{
+    const bool dropped_oldest = cb_is_full(buffer);
+    if (dropped_oldest) {
+        buffer->tail = next_index(buffer->tail, buffer->capacity);
+        --buffer->count;
+    }
+
+    cb_push(buffer, value);
+    return dropped_oldest;
+}
