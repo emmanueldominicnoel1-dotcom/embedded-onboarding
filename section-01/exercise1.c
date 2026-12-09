@@ -40,16 +40,13 @@ int main(void)
     int right = 42;
 
     print_hello();
-    printf("Before pointer swap: %d %d
-", left, right);
+    printf("Before pointer swap: %d %d\n", left, right);
     swap_ints(&left, &right);
-    printf("After pointer swap:  %d %d
-", left, right);
+    printf("After pointer swap:  %d %d\n", left, right);
 
     int *numbers = malloc(ARRAY_LENGTH * sizeof *numbers);
     if (numbers == NULL) {
-        fputs("Could not allocate the FizzBuzz array.
-", stderr);
+        fputs("Could not allocate the FizzBuzz array.\n", stderr);
         return EXIT_FAILURE;
     }
 
@@ -57,24 +54,20 @@ int main(void)
         *(numbers + i) = i + 1;
     }
 
-    puts("
-FizzBuzz for the array (1 to 20):");
+    puts("\nFizzBuzz for the array (1 to 20):");
     for (int i = 0; i < ARRAY_LENGTH; ++i) {
         FizzBuzz(*(numbers + i));
     }
 
-    puts("
-FizzBuzz for the loop (1 to 30):");
+    puts("\nFizzBuzz for the loop (1 to 30):");
     for (int n = 1; n <= 30; ++n) {
         FizzBuzz(n);
     }
 
     qsort(numbers, ARRAY_LENGTH, sizeof *numbers, compare_ints_descending);
-    puts("
-Array sorted in descending order:");
+    puts("\nArray sorted in descending order:");
     for (int i = 0; i < ARRAY_LENGTH; ++i) {
-        printf("%d%c", numbers[i], i == ARRAY_LENGTH - 1 ? '
-' : ' ');
+        printf("%d%c", numbers[i], i == ARRAY_LENGTH - 1 ? '\n' : ' ');
     }
 
     free(numbers);
