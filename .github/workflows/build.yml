@@ -1,0 +1,27 @@
+name: Circular buffer build
+
+on:
+  push:
+    branches: [section-01-circular-buffer]
+  pull_request:
+    branches: [section-01-circular-buffer]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build from a clean directory
+        run: |
+          make clean
+          make
+      - name: Run the demonstration and assertions
+        run: |
+          make run > build/demo.log
+          cat build/demo.log
+          grep -Fx 'All circular buffer checks passed.' build/demo.log
