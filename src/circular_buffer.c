@@ -52,3 +52,30 @@ bool cb_push(CircularBuffer *buffer, int value)
     ++buffer->count;
     return true;
 }
+
+/*
+ * Read at the tail, which always identifies the oldest queued value.
+ */
+bool cb_peek(const CircularBuffer *buffer, int *value)
+{
+    if (value == NULL || cb_is_empty(buffer)) {
+        return false;
+    }
+
+    *value = buffer->storage[buffer->tail];
+    return true;
+}
+
+/*
+ * Read the oldest value, then release its slot for reuse on a later push.
+ */
+bool cb_pop(CircularBuffer *buffer, int *value)
+{
+    if (!cb_peek(buffer, value)) {
+        return false;
+    }
+
+    buffer->tail = next_index(buffer->tail, buffer->capacity);
+    --buffer->count;
+    return true;
+}

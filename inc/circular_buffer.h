@@ -34,4 +34,16 @@ bool cb_is_full(const CircularBuffer *buffer);
  */
 bool cb_push(CircularBuffer *buffer, int value);
 
+/*
+ * Read the oldest value without removing it. Return false and leave the
+ * output untouched if the ring is empty or value is null.
+ */
+bool cb_peek(const CircularBuffer *buffer, int *value);
+
+/*
+ * Remove the oldest value and write it to value. Report failure under the
+ * same conditions as cb_peek, leaving the ring and output untouched.
+ */
+bool cb_pop(CircularBuffer *buffer, int *value);
+
 #endif
