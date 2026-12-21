@@ -21,10 +21,10 @@ make -C section-01/circular-buffer
 make -C section-01/circular-buffer run
 ```
 
-The bundle includes the submodule link and GitHub Actions workflow. Publishing them as a live submodule and workflow on `main` is pending.
+The bundle includes the submodule link and GitHub Actions workflow. The [Ubuntu workflow](../.github/workflows/build.yml) on `main` verifies the pinned archive when the submodule is unavailable. Publishing the submodule on `main` is still pending.
 
 ## Verification
 
-The C exercises and circular buffer demo passed with address and undefined behavior sanitizers. The matrix example passed a rectangular transpose test and an allocation failure check. The Blinky source compiled to an ARM object with Clang. Flashing and checking LD2 still require a NUCLEO-F030R8 board.
+The C exercises and circular buffer demo passed with address and undefined behavior sanitizers. The matrix example passed a rectangular transpose test and an allocation failure check. Arm GCC compiled and linked Blinky for the STM32F030R8. The Ubuntu workflow also passed the circular buffer checks and all eight firmware builds. Flashing and checking LD2 still require a NUCLEO-F030R8 board.
 
 Prepared with ChatGPT assistance.
