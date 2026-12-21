@@ -1,0 +1,46 @@
+flag{arm_nm_gdb_master}
+
+Commands from this directory on an Apple silicon Mac (without executing the file)
+
+nm vault.elf | head -60
+Initial symbol listing. The first lines were mostly repeated section names.
+
+objdump -h vault.elf
+Identifies the file as x86-64 COFF and lists the sections and virtual addresses.
+
+nm vault.elf | grep -Ei 'flag|vault|win|secret|decode|hidden'
+Filters the symbols to locate win at 0x140001450 and secret_flag at 0x140009000.
+
+objdump -s -j .rdata vault.elf | head -25
+Displays read-only data in hex and ASCII. The candidate string starts at 0x14000a000.
+
+objdump -d --start-address=0x140001450 --stop-address=0x140001478 vault.elf
+Shows win loading the pointer stored at secret_flag and passing it to printf.
+
+objdump -s -j .data --stop-address=0x140009010 vault.elf
+The first eight bytes, 00 a0 00 40 01 00 00 00, give the little-endian pointer
+0x14000a000, confirming the string used by win.
+
+arm-none-eabi-gdb -nx -batch -ex 'set auto-load off' -ex 'file vault.elf' -ex 'disassemble win'
+The Arm debugger could not load x86-64 COFF symbols. Its simulator also
+wasn't available (arm-none-eabi-gdb -nx -batch -ex 'target sim' -ex 'show configuration').
+
+objdump -h --show-lma vault.elf | head -12
+objdump -x vault.elf | grep -E 'rdata|\.data ' | head -5
+Checks the section and symbol tables for address information.
+
+arm-none-eabi-gdb -nx -batch -ex 'set gnutarget binary' -ex 'file vault.elf' -ex 'info files' -ex 'x/2cb 0'
+The raw file has no symbol format. This attempt crashed my GDB, so I switched
+to exec-file to read just the bytes without loading a symbol table.
+
+arm-none-eabi-gdb -nx -batch -ex 'set gnutarget binary' -ex 'exec-file vault.elf' -ex 'info files' -ex 'x/2cb 0' -ex 'find /b 0, +0xa000, 0x66,0x6c,0x61,0x67,0x7b' -ex 'x/s $_'
+Maps raw bytes, shows the length (0x405d9) and MZ signature, searches the
+first 0xa000 bytes for "flag{" and reads the string at the match.
+
+nm vault.elf | grep -E ' (win|secret_flag)$'
+objdump -d --disassemble-symbols=win vault.elf
+Rechecks the two exact names and isolates the printing function.
+
+arm-none-eabi-gdb -nx -batch -ex 'set gnutarget binary' -ex 'exec-file vault.elf' -ex 'find /b 0, +0x405d9, 0x66,0x6c,0x61,0x67,0x7b' -ex 'x/s $_'
+Checks the entire file for the same prefix. One match at file offset 0x8200.
+x/s prints the null-terminated string there, matching the pointer check above.
