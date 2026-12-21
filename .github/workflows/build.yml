@@ -1,0 +1,58 @@
+name: Onboarding builds
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  circular-buffer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - name: Check the C exercises
+        run: |
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror section-01/exercise1.c -o /tmp/exercise
+          /tmp/exercise > /tmp/results
+          grep -Fx 'Hello, World!' /tmp/results
+          grep -Fx '20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1' /tmp/results
+      - name: Load the pinned project for archived submissions
+        if: ${{ hashFiles('section-01/circular-buffer/makefile') == '' }}
+        run: |
+          base64 -d section-01/circular-buffer.bundle.b64.txt > /tmp/buffer.bundle
+          git bundle verify /tmp/buffer.bundle
+          git fetch /tmp/buffer.bundle refs/heads/section-01-circular-buffer
+          test "$(git rev-parse FETCH_HEAD)" = 5920617b1f25abeb6c3feaf8b1a6b9b3b0b6be6a
+          git worktree add --detach section-01/circular-buffer FETCH_HEAD
+      - name: Build and check the circular buffer
+        working-directory: section-01/circular-buffer
+        run: |
+          make clean
+          make
+          make run > build/demo.log
+          cat build/demo.log
+          grep -Fx 'All circular buffer checks passed.' build/demo.log
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Arm GCC and newlib
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Cross-compile all NUCLEO-F030R8 images
+        run: |
+          make -C section-01/blinky
+          for app in blink asm callbacks; do
+            make -C section-02/s-exercises/exercise1to3 APP="$app"
+          done
+          for app in polling interrupt adc continuous; do
+            make -C section-03 APP="$app"
+          done
