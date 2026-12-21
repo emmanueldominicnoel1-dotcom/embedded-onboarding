@@ -1,0 +1,4 @@
+[submodule "section-01/circular-buffer"]
+	path = section-01/circular-buffer
+	url = ../embedded-onboarding.git
+	branch = section-01-circular-buffer
